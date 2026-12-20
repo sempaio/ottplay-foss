@@ -3,15 +3,23 @@
     else root.StarlinkLiteCore=factory();
 })(this,function(){
     'use strict';
+    function normalizeServerUrl(value){
+        if(typeof value!=='string') throw new Error('Invalid server URL');
+        var url=value.replace(/^\s+|\s+$/g,'').replace(/\/+$/,'');
+        if(!/^https?:\/\/[^\/?#\s]+(?:\/[^?#\s]*)?$/i.test(url) || /@/.test(url.split('/').slice(0,3).join('/'))) {
+            throw new Error('Invalid server URL');
+        }
+        return url;
+    }
     function isValidAccount(data){
         var u=data && data.user_info;
         return !!(u && (u.auth===1 || u.auth==='1') && (!u.status || u.status==='Active'));
     }
     function streamUrl(origin,username,password,item){
-        if(typeof origin!=='string' || !/^https:\/\/[^\/?#]+$/.test(origin)) throw new Error('Invalid origin');
+        var base=normalizeServerUrl(origin);
         if(!item || !/^\d+$/.test(String(item.stream_id))) throw new Error('Invalid stream ID');
         var ext=item.container_extension==='ts'?'ts':'m3u8';
-        return origin+'/live/'+encodeURIComponent(username)+'/'+encodeURIComponent(password)+'/'+item.stream_id+'.'+ext;
+        return base+'/live/'+encodeURIComponent(username)+'/'+encodeURIComponent(password)+'/'+item.stream_id+'.'+ext;
     }
     function pickTestChannel(items){
         if(!Array.isArray(items))return null;
@@ -39,5 +47,5 @@
     function isTransientLoginFailure(error){
         return /^(Falha de rede|Tempo esgotado|HTTP (408|429|5[0-9]{2}))$/.test(String(error||''));
     }
-    return {isValidAccount:isValidAccount,streamUrl:streamUrl,pickTestChannel:pickTestChannel,isStalled:isStalled,shouldReconnect:shouldReconnect,isTransientLoginFailure:isTransientLoginFailure};
+    return {normalizeServerUrl:normalizeServerUrl,isValidAccount:isValidAccount,streamUrl:streamUrl,pickTestChannel:pickTestChannel,isStalled:isStalled,shouldReconnect:shouldReconnect,isTransientLoginFailure:isTransientLoginFailure};
 });
