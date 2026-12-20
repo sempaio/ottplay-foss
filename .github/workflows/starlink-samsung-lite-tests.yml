@@ -7,10 +7,6 @@ on:
     paths:
       - 'starlink/samsung-dtv-lite/**'
       - '.github/workflows/starlink-samsung-lite-tests.yml'
-  pull_request:
-    paths:
-      - 'starlink/samsung-dtv-lite/**'
-      - '.github/workflows/starlink-samsung-lite-tests.yml'
 
 permissions:
   contents: read
