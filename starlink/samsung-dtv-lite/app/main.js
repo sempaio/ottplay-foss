@@ -1,6 +1,7 @@
 (function(w,d){
 'use strict';
-var BASE='https://panel.taila5c5c2.ts.net';
+var DEFAULT_SERVER='https://panel.taila5c5c2.ts.net';
+var BASE=DEFAULT_SERVER;
 var core=w.StarlinkLiteCore;
 var state={username:'',password:'',categories:[],channels:[],visible:[],culture:null,current:null,events:0,lastTime:-1,playStart:0,playing:false,logged:false,generation:0,bufferStarts:0,bufferingSince:0,bufferTotalMs:0,remembered:false,lastAdvanceAt:0,stableAt:0,progressEvents:0,retryCount:0,publicSample:false,preparingSince:0,loginAttemptId:0,loginRetryCount:0};
 var av=w.webapis&&w.webapis.avplay;
@@ -13,7 +14,7 @@ function readSavedLogin(){
  }catch(_e){return null;}
 }
 function saveLogin(){
- try{w.localStorage.setItem(LOGIN_KEY,JSON.stringify({version:1,username:state.username,password:state.password}));}
+ try{w.localStorage.setItem(LOGIN_KEY,JSON.stringify({version:1,server:state.server,username:state.username,password:state.password}));}
  catch(_e){text('login-status','Conta conectada; nao foi possivel memorizar o login nesta TV.');}
 }
 function byId(id){return d.getElementById(id);}
@@ -78,7 +79,7 @@ function page(name){
 }
 function request(action,success,fail){
  var xhr=new XMLHttpRequest();
- var url=BASE+'/player_api.php?username='+encodeURIComponent(state.username)+'&password='+encodeURIComponent(state.password);
+ var url=state.server+'/player_api.php?username='+encodeURIComponent(state.username)+'&password='+encodeURIComponent(state.password);
  if(action)url+='&action='+encodeURIComponent(action);
  xhr.open('GET',url,true);
  xhr.timeout=20000;
@@ -96,6 +97,9 @@ function login(evt,restored){
  if(evt)evt.preventDefault();
  if(!restored)state.loginRetryCount=0;
  var attempt=++state.loginAttemptId;
+ try{state.server=core.normalizeServerUrl(byId('server-url').value);}
+ catch(_e){text('login-status','Informe um endereço válido começando com http:// ou https://.');return;}
+ BASE=state.server;
  state.username=byId('username').value.trim();
  state.password=byId('password').value;
  if(!state.username||!state.password){text('login-status','Preencha usuário e senha.');return;}
@@ -196,7 +200,7 @@ function play(item,publicSample,retryCount){
  text('video-timer','Aguardando quadros e progresso temporal...');
  if(!av){videoStatus('ERRO: API Samsung AVPlay indisponível no emulador');return;}
  var url;
- try{url=publicSample?'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4':core.streamUrl(BASE,state.username,state.password,item);}
+ try{url=publicSample?'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4':core.streamUrl(state.server,state.username,state.password,item);}
  catch(e){videoStatus('Erro na URL do canal');return;}
  try{
   videoStatus('Abrindo vídeo com Samsung AVPlay...');
@@ -237,7 +241,7 @@ function play(item,publicSample,retryCount){
  }catch(err){state.preparingSince=0;videoStatus('Falha ao abrir transmissão: '+err.message);}
 }
 function back(){stop();page('catalog-screen');text('catalog-status','Pronto para selecionar outro canal.');var selected=byId('categories').querySelector('.selected')||byId('categories').firstElementChild;if(selected)selected.focus();}
-function logout(){state.loginAttemptId++;if(remoteKeyboardField)closeRemoteKeyboard();clearSavedLogin();stop();state.username='';state.password='';state.logged=false;state.channels=[];state.categories=[];state.culture=null;byId('username').value='';byId('password').value='';page('login-screen');byId('username').focus();text('login-status','Sessão encerrada.');}
+function logout(){state.loginAttemptId++;if(remoteKeyboardField)closeRemoteKeyboard();clearSavedLogin();stop();state.server=DEFAULT_SERVER;byId('server-url').value=DEFAULT_SERVER;state.username='';state.password='';state.logged=false;state.channels=[];state.categories=[];state.culture=null;byId('username').value='';byId('password').value='';page('login-screen');byId('username').focus();text('login-status','Sessão encerrada.');}
 byId('login-form').onsubmit=login;
 byId('username-keyboard').onclick=function(){openRemoteKeyboard('username');};
 byId('password-keyboard').onclick=function(){openRemoteKeyboard('password');};
@@ -292,6 +296,7 @@ w.setInterval(function(){
 w.__starlinkLiteQA={snapshot:function(){return {retryCount:state.retryCount,logged:state.logged,channels:state.channels.length,playing:state.playing,events:state.events,timeMs:state.lastTime,channel:state.current&&state.current.name,bufferStarts:state.bufferStarts,bufferTotalMs:state.bufferTotalMs};}};
 var remembered=readSavedLogin();
 if(remembered){
+ byId('server-url').value=remembered.server||DEFAULT_SERVER;
  byId('username').value=remembered.username;
  byId('password').value=remembered.password;
  byId('remember-login').checked=true;
@@ -301,5 +306,5 @@ if(remembered){
 if(!remembered)w.setTimeout(function(){
  if(!state.logged && !byId('login-screen').hidden)byId('username').focus();
 },0);
-if(!remembered)text('login-status','Digite sua conta M81. Servidor pré-configurado. Ative login automático somente em TV pessoal.');
+if(!remembered)text('login-status','Digite servidor, usuário e senha M81. Ative login automático somente em TV pessoal.');
 })(window,document);
