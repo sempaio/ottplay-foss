@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: sync-upstream-main
@@ -27,14 +28,47 @@ jobs:
           fetch-depth: 0
           persist-credentials: true
 
-      - name: Merge upstream original into STARLINK main
+      - name: Merge upstream original into isolated synchronization branch
         shell: bash
         run: |
           set -euo pipefail
+          sync_branch="automation/sync-upstream-main"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote add upstream https://github.com/open-ott-play/ottplay-foss.git
           git fetch upstream main
-          git switch main
+          git fetch origin main "$sync_branch" || true
+          git switch --force-create "$sync_branch" origin/main
+
+          set +e
           git merge --no-edit upstream/main
-          git push origin HEAD:main
+          merge_status=$?
+          set -e
+
+          if [ "$merge_status" -ne 0 ]; then
+            echo "Upstream merge has conflicts; main was not changed."
+            echo "Conflicting paths:"
+            git diff --name-only --diff-filter=U
+            git merge --abort || true
+            exit "$merge_status"
+          fi
+
+          git push --force-with-lease origin "HEAD:$sync_branch"
+
+      - name: Open or update synchronization pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sync_branch="automation/sync-upstream-main"
+          if ! gh pr view "$sync_branch" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh pr create \
+              --repo "$GITHUB_REPOSITORY" \
+              --base main \
+              --head "$sync_branch" \
+              --title "chore: synchronize fork with upstream" \
+              --body $'Automated upstream synchronization candidate.\n\nThis PR is intentionally isolated from main. Review all conflicts and checks before merging; the workflow never pushes a merge directly to main.'
+          else
+            echo "Synchronization PR already exists for $sync_branch."
+          fi
