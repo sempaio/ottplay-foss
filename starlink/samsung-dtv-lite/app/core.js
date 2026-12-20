@@ -4,10 +4,10 @@
 })(this,function(){
     'use strict';
     function normalizeServerUrl(value){
-        if(typeof value!=='string') throw new Error('Invalid server URL');
+        if(typeof value!=='string') throw new Error('Invalid server origin URL');
         var url=value.replace(/^\s+|\s+$/g,'').replace(/\/+$/,'');
         if(!/^https?:\/\/[^\/?#\s]+(?:\/[^?#\s]*)?$/i.test(url) || /@/.test(url.split('/').slice(0,3).join('/'))) {
-            throw new Error('Invalid server URL');
+            throw new Error('Invalid server origin URL');
         }
         return url;
     }
