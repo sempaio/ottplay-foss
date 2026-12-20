@@ -1,3 +1,36 @@
+# STARLINK DTV Samsung — fabricação experimental 2026-12-19
+
+**Branch isolada:** `starlink/samsung-fabricacao-20261219`  
+**Base:** `release/samsung-dtv-qa035-video-m81-validated`  
+**Status:** implementação inicial no GitHub; ainda não compilada como WGT nem validada em emulador/TV física. Não distribuir.
+
+## O que mudou nesta fabricação
+
+- Campo de servidor no login, além de usuário e senha; o endereço padrão continua sendo o painel M81 configurado.
+- O mesmo endereço informado é usado tanto no `player_api.php` quanto na URL de reprodução AVPlay.
+- Login salvo nesta TV também memoriza o servidor escolhido; o usuário pode desativar essa opção.
+- Validação básica do endereço para aceitar HTTP/HTTPS e rejeitar esquemas inseguros, credenciais embutidas, query strings e fragmentos.
+- Testes de regressão para a validação do servidor e preservação da política de reconexão existente.
+
+## Testes previstos
+
+```sh
+node starlink/samsung-dtv-lite/tests/test-core.cjs
+node starlink/samsung-dtv-lite/tests/server-config.cjs
+node starlink/samsung-dtv-lite/tests/qa034-stall-guard.cjs
+node --check starlink/samsung-dtv-lite/app/main.js
+```
+
+## Pendências antes de chamar de versão fabricada
+
+1. Executar os testes acima em ambiente Node e fazer lint/checagem de sintaxe.
+2. Compilar e assinar o WGT com o certificado Samsung autorizado.
+3. Instalar em emulador Tizen e testar login com servidor M81 e servidor alternativo.
+4. Testar navegação por controle remoto e AVPlay com canais ao vivo por pelo menos 60 segundos.
+5. Repetir os testes em uma TV Samsung física. A QA 3.1 permanece não validada.
+
+---
+
 # STARLINK DTV Samsung — QA 0.3.5 (M81 / Tizen)
 
 **Checkpoint de 11/11/2026:** vídeo real de TV Brasil (720p), originado do M81, reproduzido em movimento no emulador Samsung. Aplicativo de teste; ainda não homologado em TV física ou loja.

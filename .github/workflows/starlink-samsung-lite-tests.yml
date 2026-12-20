@@ -1,0 +1,31 @@
+name: STARLINK Samsung Lite Tests
+
+on:
+  push:
+    branches:
+      - starlink/samsung-fabricacao-20261219
+    paths:
+      - 'starlink/samsung-dtv-lite/**'
+      - '.github/workflows/starlink-samsung-lite-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  samsung-lite-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22
+      - name: Core regression tests
+        run: node starlink/samsung-dtv-lite/tests/test-core.cjs
+      - name: Server configuration tests
+        run: node starlink/samsung-dtv-lite/tests/server-config.cjs
+      - name: AVPlay stall guard tests
+        run: node starlink/samsung-dtv-lite/tests/qa034-stall-guard.cjs
+      - name: JavaScript syntax check
+        run: node --check starlink/samsung-dtv-lite/app/main.js
