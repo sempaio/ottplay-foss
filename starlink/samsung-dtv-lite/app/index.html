@@ -12,9 +12,10 @@
  <div class="logo">STARLINK <b>DTV</b></div>
  <div class="login-card">
   <h1>Seu conteúdo na Samsung</h1>
-  <p>Entre com seu usuário e senha IPTV.</p>
+  <p>Conecte sua conta IPTV com servidor, usuário e senha.</p>
   <form id="login-form">
-   <label for="username">Usuário</label><input id="username" type="text" inputmode="text" tabindex="0" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="100"><button id="username-keyboard" type="button">Digitar usuario pelo controle</button>
+   <label for="server-url">Servidor</label><input id="server-url" type="url" inputmode="url" tabindex="0" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="240" value="https://panel.taila5c5c2.ts.net">
+   <label for="username">Usuário</label><input id="username" type="text" inputmode="text" tabindex="0" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="100"><button id="username-keyboard" type="button">Digitar usuário pelo controle</button>
    <label for="password">Senha</label><input id="password" type="password" inputmode="text" tabindex="0" maxlength="100" autocomplete="off"><button id="password-keyboard" type="button">Digitar senha pelo controle</button>
    <label><input id="remember-login" type="checkbox" checked> Entrar automaticamente nesta TV (uso pessoal)</label>
    <button id="login-button" type="submit">Conectar TV</button>
@@ -24,7 +25,7 @@
    <p>Use as setas do controle para escolher as letras e OK para digitar.</p>
    <div id="keyboard-keys"></div>
   </div>
-  <div id="login-status" role="status">Servidor STARLINK pré-configurado. Nenhum endereço necessário.</div>
+  <div id="login-status" role="status">Informe o endereço do servidor M81 ou do seu provedor.</div>
  </div>
 </section>
 <section id="catalog-screen" class="page" hidden>
