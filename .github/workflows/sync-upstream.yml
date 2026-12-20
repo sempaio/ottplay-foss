@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/sync-upstream.yml"
 
 permissions:
   contents: write
@@ -22,12 +27,14 @@ jobs:
           fetch-depth: 0
           persist-credentials: true
 
-      - name: Fast-forward from upstream original
+      - name: Merge upstream original into STARLINK main
         shell: bash
         run: |
           set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote add upstream https://github.com/open-ott-play/ottplay-foss.git
           git fetch upstream main
           git switch main
-          git merge --ff-only upstream/main
+          git merge --no-edit upstream/main
           git push origin HEAD:main
