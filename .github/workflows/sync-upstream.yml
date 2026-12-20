@@ -38,7 +38,7 @@ jobs:
           git remote add upstream https://github.com/open-ott-play/ottplay-foss.git
           git fetch upstream main
           git fetch origin main "$sync_branch" || true
-          git switch --create "$sync_branch" origin/main
+          git switch --force-create "$sync_branch" origin/main
 
           set +e
           git merge --no-edit upstream/main
