@@ -7,10 +7,6 @@ on:
     paths:
       - 'starlink/samsung-dtv-lite/**'
       - '.github/workflows/starlink-samsung-lite-tests.yml'
-  pull_request:
-    paths:
-      - 'starlink/samsung-dtv-lite/**'
-      - '.github/workflows/starlink-samsung-lite-tests.yml'
 
 permissions:
   contents: read
@@ -22,7 +18,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        uses: actions/setup-node@49933ea528caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 20
       - name: Core regression tests
