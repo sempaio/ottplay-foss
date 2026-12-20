@@ -52,9 +52,7 @@ entries; the importer cannot reconstruct identity that the old data never record
 Installation libraries and clients declaring `stableRequests` resolve saved request
 IDs directly, without reloading the originating folder. A client's optional
 `persist(payload)` projection removes access URLs and credentials before journal
-writes while retaining stable identity and resume metadata. An independent NAS
-library owns its client, journal and catalog separately from the TV provider;
-browsing another library preserves the current NAS playback checkpoint owner.
+writes while retaining stable identity and resume metadata.
 
 `src/media/journal.ts` stores version 1 documents at
 `mediaJournal.v1:<sourceId>`. Kotlin `mediaCollectionChange` owns deduplication,
@@ -80,7 +78,17 @@ it also verifies selection-guard invalidation and detached item/view results.
 The source media suite and actual bundle smoke execute this contract. These are
 deterministic allocation/work checks, not elapsed-time measurements on a TV.
 
-Title filtering is owned by each media source runtime and lasts across navigation,
+The generic media-browser tools below are retained for legacy media sources.
+Plex uses the ordinary channel list and category navigation. Direct Plex library
+entry points and explicit remote Plex queues use the same channel renderer,
+including row numbers, artwork and selection. Remote queues keep source-owned
+catalogue data and callbacks; displaying them never replaces the active TV
+provider's channels, categories or settings. The legacy filter row and sidebar
+shuffle/repeat buttons are omitted; their existing playback APIs remain available.
+The Plex list model loads with its provider asset, while the shared channel
+renderer remains common to every player.
+
+Title filtering is owned by each eligible media source runtime and lasts across navigation,
 pagination and reopening the list. The Filter row and blue remote key use the same
 TV/native editor and SWOP input path. An empty value restores the loaded page;
 matching ignores case, repeated whitespace and the Russian е/ё distinction.
@@ -171,9 +179,6 @@ picker, and failures use a generic non-modal notice. Navigation, manual playback
 Stop and source replacement still revoke obsolete automatic work; cancelling
 only automatic work leaves a foreground request intact. Repeated episode changes
 reuse the current screen ownership binding instead of accumulating cleanups.
-NAS playback leases also retain their request lane: cancelling automatic work
-cannot release a foreground lease, and starting another episode waits for the
-previous lease to stop without cancelling an open catalog request.
 Regression tests cover both catalog/episode completion orders and confirming
 SWOP input across a real browser media-ended event.
 

@@ -1,6 +1,16 @@
 # Quality limits and live stream recovery
 
-[Русский](playback-stream-policy.ru.md) · [Decoder ownership](device-media-backend.md)
+<!-- language-navigation:start -->
+<p dir="ltr">
+<a href="playback-stream-policy.md" lang="en" dir="ltr">English</a> · <a href="playback-stream-policy.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="playback-stream-policy.bn.md" lang="bn" dir="ltr">বাংলা</a> · <a href="playback-stream-policy.cs.md" lang="cs" dir="ltr">Čeština</a> · <a href="playback-stream-policy.de.md" lang="de" dir="ltr">Deutsch</a> · <a href="playback-stream-policy.es.md" lang="es" dir="ltr">Español</a> · <a href="playback-stream-policy.fa.md" lang="fa" dir="rtl">فارسی</a> · <a href="playback-stream-policy.fr.md" lang="fr" dir="ltr">Français</a>
+<br>
+<a href="playback-stream-policy.he.md" lang="he" dir="rtl">עברית</a> · <a href="playback-stream-policy.hi.md" lang="hi" dir="ltr">हिन्दी</a> · <a href="playback-stream-policy.id.md" lang="id" dir="ltr">Bahasa Indonesia</a> · <a href="playback-stream-policy.it.md" lang="it" dir="ltr">Italiano</a> · <a href="playback-stream-policy.ja.md" lang="ja" dir="ltr">日本語</a> · <a href="playback-stream-policy.ko.md" lang="ko" dir="ltr">한국어</a> · <a href="playback-stream-policy.nl.md" lang="nl" dir="ltr">Nederlands</a> · <a href="playback-stream-policy.pl.md" lang="pl" dir="ltr">Polski</a>
+<br>
+<a href="playback-stream-policy.pt.md" lang="pt" dir="ltr">Português</a> · <a href="playback-stream-policy.ru.md" lang="ru" dir="ltr">Русский</a> · <a href="playback-stream-policy.th.md" lang="th" dir="ltr">ไทย</a> · <a href="playback-stream-policy.tr.md" lang="tr" dir="ltr">Türkçe</a> · <a href="playback-stream-policy.uk.md" lang="uk" dir="ltr">Українська</a> · <a href="playback-stream-policy.vi.md" lang="vi" dir="ltr">Tiếng Việt</a> · <a href="playback-stream-policy.zh-Hans.md" lang="zh-Hans" dir="ltr">简体中文</a> · <a href="playback-stream-policy.zh-Hant.md" lang="zh-Hant" dir="ltr">繁體中文</a>
+</p>
+<!-- language-navigation:end -->
+
+[Decoder ownership](device-media-backend.md)
 
 The managed HTML5/HLS/Shaka player retains one playback lease while recovering
 from a failed source. It can also use up to three explicitly configured backup
@@ -8,6 +18,26 @@ URLs for a live channel. It never discovers, guesses or substitutes a channel
 by its title.
 
 ![Recovery flow: one lease, finite retries, explicit backups](diagrams/stream-recovery.svg)
+
+## Live start on webOS
+
+An LG webOS media element advertises HLS but can stay silent on a provider
+transport stream. Auto therefore hands a silent native attempt to hls.js after
+four seconds and resets the native resource, so its playlist request cannot
+compete with the new loader. The hls.js start plays from the first buffered
+segment instead of `MANIFEST_PARSED`; other platforms keep their immediate
+start. Live sync is explicit at two target durations behind the edge with a
+four-duration latency ceiling. A channel change shows one start: buffered first
+frame, then steady playback.
+
+## Picture size while a stream loads
+
+In the shared browser, Tauri and Capacitor player, a new stream occupies the
+current video area while its frame dimensions load. **Fit** keeps the complete
+picture visible with letterboxing; **Fill** can crop the picture. When the
+decoder reports its dimensions or changes resolution, the fitted geometry and
+saved zoom update immediately. The same behavior applies to the channel-list
+preview within its smaller video area; it does not enlarge the preview itself.
 
 ## Set a quality ceiling
 
@@ -65,6 +95,11 @@ remain unchanged when its transport endpoint changes.
 
 ## Recovery guarantees
 
+- A live MSE stream does not spend the outer budget on a transient network
+  failure. The loader is restarted in place at most twice, so the picture is not
+  re-created and does not flash a fresh fragment per retry. Only an engine that
+  cannot recover in place uses the shared recreation budget below; backups and
+  parsing still follow it.
 - The request has at most **two delayed transient same-URL retries in total** and
   at most one forward move to each of its three backup slots: at most five
   recreations after the initial start. This budget is not reset by a new decoder
@@ -90,10 +125,8 @@ remain unchanged when its transport endpoint changes.
   access again. It does not reuse an expired iOS loopback URL. VOD/archive
   position is sampled before teardown; live backups start at their live edge.
 
-The policy does not introduce a second stalled-frame watchdog. Existing kiosk,
-Auto/native and HLS recovery still cover their own observed failure cases. A
-stream that stalls silently without any existing detector reporting an error
-needs separate diagnosis.
+Optional live media-clock recovery is described below. Existing kiosk, Auto/native
+and HLS recovery retain their own scopes and engine behavior.
 
 ## Verification and observability
 
@@ -123,3 +156,26 @@ teardown and VOD position retention. The five new playback labels are translated
 in all 88 shipped language packs; automated parity is not native-speaker review.
 Physical TV/D1 playback and provider-specific manifests still require device
 validation. [Editable diagram source](diagrams/stream-recovery.mmd).
+
+## Live stall recovery
+
+In **Settings → Interface settings**, select **Live recovery attempts** (0–5)
+and **Live stall timeout, s** (10/15/20/30). Defaults are 0 attempts and 15 seconds.
+Zero disables only this watchdog; existing engine error recovery remains unchanged.
+Settings use the normal Save/Cancel flow.
+
+After verified playback progress, a stalled main live media clock invokes the
+existing `backend.restart()`. Pause, seeking, hidden pages, offline state and kiosk
+suspend observation; archive, VOD and the PiP lane are excluded. Native PiP hides
+the HTML OSD. Channel/source/generation
+changes cancel the old observation. Initial playback that never advances remains
+subject to existing startup/error handling. Decoder replacements and brief progress
+do not renew the attempt budget: ten continuous seconds of progress do. Exhausting
+the limit stops further watchdog restarts for that stall. Pending engine recovery
+takes priority; terminal authorization/DRM/quality errors cannot be bypassed.
+This observes media time, not physical picture presentation or frozen frames while
+the media clock keeps advancing.
+
+For a subscription-free smoke test, choose **Try demo**. Once playing, temporarily
+set `document.getElementById("video").playbackRate = 0` in the test tab's DevTools;
+restore it to 1 afterwards. Pausing is intentionally excluded from stall recovery.
