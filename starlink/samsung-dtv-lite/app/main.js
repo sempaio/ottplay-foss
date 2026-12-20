@@ -10,11 +10,12 @@ function clearSavedLogin(){try{w.localStorage.removeItem(LOGIN_KEY);}catch(_e){}
 function readSavedLogin(){
  try{
   var v=JSON.parse(w.localStorage.getItem(LOGIN_KEY)||'null');
-  return v&&v.username&&v.password&&v.version===1?v:null;
+  if(v&&v.version===1){clearSavedLogin();return null;}
+  return v&&v.username&&v.version===2?v:null;
  }catch(_e){return null;}
 }
 function saveLogin(){
- try{w.localStorage.setItem(LOGIN_KEY,JSON.stringify({version:1,server:state.server,username:state.username,password:state.password}));}
+ try{w.localStorage.setItem(LOGIN_KEY,JSON.stringify({version:2,server:state.server,username:state.username}));}
  catch(_e){text('login-status','Conta conectada; nao foi possivel memorizar o login nesta TV.');}
 }
 function byId(id){return d.getElementById(id);}
@@ -298,13 +299,14 @@ var remembered=readSavedLogin();
 if(remembered){
  byId('server-url').value=remembered.server||DEFAULT_SERVER;
  byId('username').value=remembered.username;
- byId('password').value=remembered.password;
  byId('remember-login').checked=true;
- text('login-status','Retomando sessao nesta TV...');
- login(null,true);
+ text('login-status','Servidor e usuário lembrados. Digite sua senha para conectar.');
+ byId('password').focus();
 }
-if(!remembered)w.setTimeout(function(){
- if(!state.logged && !byId('login-screen').hidden)byId('username').focus();
+w.setTimeout(function(){
+ if(!state.logged && !byId('login-screen').hidden){
+  byId(remembered?'password':'username').focus();
+ }
 },0);
-if(!remembered)text('login-status','Digite servidor, usuário e senha M81. Ative login automático somente em TV pessoal.');
+if(!remembered)text('login-status','Digite servidor, usuário e senha M81. O aplicativo não salva sua senha.');
 })(window,document);
