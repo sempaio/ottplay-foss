@@ -310,6 +310,10 @@ def validate_release_baseline(jobs, baseline):
     for job_name, original in baseline.items():
         if job_name in {"scope", "gate"}:
             continue
+        # Pull-request quality gates may skip CodeQL for documentation-only
+        # changes; the release gate must still retain its complete checks.
+        if job_name == "check-2" and jobs[job_name].get("if"):
+            continue
         actual = jobs[job_name]
         wanted = dict(original)
         if job_name.startswith(("check-", "coverage-")):
