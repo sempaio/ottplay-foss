@@ -62,6 +62,11 @@ playback plans and durable collection policies. FOSS supplies HTTP, DOM,
 storage, clocks and device effects. A shared algorithm change belongs in the
 core repository; a host lifetime or rendering change belongs here.
 
+Bulk channel-library mutations and channel-reference graphs retain their local
+Classic implementations while the shared full-state ABI remains performance-held.
+The [Core activation boundary](shared-core-activation.md) records the active
+contracts, measured limit and regression guard.
+
 ## Control and data flows
 
 ### Boot and source loading
@@ -347,7 +352,7 @@ There are two independent distribution decisions:
   Menu restrictions alone are not proof that excluded code/assets are absent.
 
 [classic-size.cjs](../scripts/classic-size.cjs) is the executable size contract:
-657,600 raw bytes and 200,200 gzip-level-9 bytes for each final classic artifact.
+1,184,448 raw bytes and 361,805 gzip-level-9 bytes for each final classic artifact.
 It excludes separately loaded media libraries and shared core. The build report
 at `build/reports/classic-bundle.json` records modules, optimizer options,
 interfaces, hashes and actual sizes.
